@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>เช็กรายงานตัว 1-32</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+            background:
+                linear-gradient(
+                    135deg,
+                    #141e30,
+                    #243b55
+                );
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-top: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .summary-box {
+            padding: 15px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 15px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .summary-box strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 25px;
+        }
+
+        .all strong {
+            color: #ffffff;
+        }
+
+        .present strong {
+            color: #4ade80;
+        }
+
+        .absent strong {
+            color: #fb7185;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .student {
+            position: relative;
+            min-height: 85px;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .student:active {
+            transform: scale(0.94);
+        }
+
+        .student-number {
+            display: block;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .student-status {
+            display: block;
+            margin-top: 8px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .check-icon {
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            display: none;
+            width: 27px;
+            height: 27px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: #ffffff;
+            background: #22c55e;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .student.checked {
+            border-color: #4ade80;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(34, 197, 94, 0.6),
+                    rgba(22, 163, 74, 0.3)
+                );
+        }
+
+        .student.checked .check-icon {
+            display: flex;
+        }
+
+        .student.checked .student-status {
+            color: #dcfce7;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 22px;
+            margin-bottom: 30px;
+        }
+
+        .action-button {
+            min-height: 55px;
+            border: none;
+            border-radius: 15px;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-button:active {
+            transform: scale(0.96);
+        }
+
+        .check-all-button {
+            background: #16a34a;
+        }
+
+        .clear-button {
+            background: #e11d48;
+        }
+
+        .date {
+            margin-bottom: 12px;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .student-grid {
+                gap: 9px;
+            }
+
+            .student {
+                min-height: 76px;
+                padding: 9px;
+            }
+
+            .student-number {
+                font-size: 22px;
+            }
+
+            .student-status {
+                font-size: 11px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>📋 เช็กรายงานตัว</h1>
+
+        <p class="date" id="todayDate"></p>
+
+        <p class="subtitle">
+            กดหมายเลขเพื่อเช็กว่ามาเรียน
+        </p>
+
+        <section class="summary">
+
+            <div class="summary-box all">
+                ทั้งหมด
+                <strong>32</strong>
+            </div>
+
+            <div class="summary-box present">
+                มาแล้ว
+                <strong id="presentCount">0</strong>
+            </div>
+
+            <div class="summary-box absent">
+                ยังไม่มา
+                <strong id="absentCount">32</strong>
+            </div>
+
+        </section>
+
+        <section
+            class="student-grid"
+            id="studentGrid"
+        ></section>
+
+        <section class="buttons">
+
+            <button
+                class="action-button check-all-button"
+                id="checkAllButton"
+            >
+                ✓ ติ๊กทั้งหมด
+            </button>
+
+            <button
+                class="action-button clear-button"
+                id="clearButton"
+            >
+                ✕ ลบติ๊กทั้งหมด
+            </button>
+
+        </section>
+
+    </main>
+
+    <script>
+        const totalStudents = 32;
+
+        const studentGrid =
+            document.getElementById("studentGrid");
+
+        const presentCount =
+            document.getElementById("presentCount");
+
+        const absentCount =
+            document.getElementById("absentCount");
+
+        const clearButton =
+            document.getElementById("clearButton");
+
+        const checkAllButton =
+            document.getElementById("checkAllButton");
+
+        const todayDate =
+            document.getElementById("todayDate");
+
+        /*
+            เก็บหมายเลขที่ถูกติ๊กไว้ใน Set
+            เช่น 1, 5, 8 หมายถึงเลขที่เหล่านี้มาแล้ว
+        */
+        let checkedStudents = new Set();
+
+        function showDate() {
+            const now = new Date();
+
+            todayDate.textContent =
+                now.toLocaleDateString(
+                    "th-TH",
+                    {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }
+                );
+        }
+
+        function createStudents() {
+            studentGrid.innerHTML = "";
+
+            for (
+                let number = 1;
+                number <= totalStudents;
+                number++
+            ) {
+                const student =
+                    document.createElement("button");
+
+                student.className = "student";
+                student.dataset.number = number;
+
+                student.innerHTML = `
+                    <span class="check-icon">✓</span>
+
+                    <span class="student-number">
+                        ${number}
+                    </span>
+
+                    <span class="student-status">
+                        ยังไม่มา
+                    </span>
+                `;
+
+                student.addEventListener(
+                    "click",
+                    function () {
+                        toggleStudent(number);
+                    }
+                );
+
+                studentGrid.appendChild(student);
+            }
+
+            updateDisplay();
+        }
+
+        function toggleStudent(number) {
+            if (checkedStudents.has(number)) {
+                checkedStudents.delete(number);
+            } else {
+                checkedStudents.add(number);
+            }
+
+            saveAttendance();
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const students =
+                document.querySelectorAll(".student");
+
+            students.forEach(student => {
+                const number =
+                    Number(student.dataset.number);
+
+                const status =
+                    student.querySelector(
+                        ".student-status"
+                    );
+
+                if (checkedStudents.has(number)) {
+                    student.classList.add("checked");
+                    status.textContent = "มาแล้ว";
+                } else {
+                    student.classList.remove("checked");
+                    status.textContent = "ยังไม่มา";
+                }
+            });
+
+            const present = checkedStudents.size;
+            const absent = totalStudents - present;
+
+            presentCount.textContent = present;
+            absentCount.textContent = absent;
+        }
+
+        function checkAllStudents() {
+            checkedStudents.clear();
+
+            for (
+                let number = 1;
+                number <= totalStudents;
+                number++
+            ) {
+                checkedStudents.add(number);
+            }
+
+            saveAttendance();
+            updateDisplay();
+        }
+
+        function clearAllStudents() {
+            const confirmed = confirm(
+                "ต้องการลบติ๊กรายงานตัวทั้งหมดใช่ไหม?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            checkedStudents.clear();
+
+            saveAttendance();
+            updateDisplay();
+        }
+
+        function saveAttendance() {
+            const attendanceArray =
+                Array.from(checkedStudents);
+
+            localStorage.setItem(
+                "attendance-1-32",
+                JSON.stringify(attendanceArray)
+            );
+        }
+
+        function loadAttendance() {
+            const savedData =
+                localStorage.getItem(
+                    "attendance-1-32"
+                );
+
+            if (!savedData) {
+                return;
+            }
+
+            try {
+                const attendanceArray =
+                    JSON.parse(savedData);
+
+                checkedStudents =
+                    new Set(attendanceArray);
+            } catch (error) {
+                checkedStudents = new Set();
+            }
+        }
+
+        checkAllButton.addEventListener(
+            "click",
+            checkAllStudents
+        );
+
+        clearButton.addEventListener(
+            "click",
+            clearAllStudents
+        );
+
+        showDate();
+        loadAttendance();
+        createStudents();
+    </script>
+
+</body>
+</html>
